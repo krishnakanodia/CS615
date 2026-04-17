@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodFlow Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #1d2a3a;
+      --muted: #6f7f94;
+      --primary: #5b7cff;
+      --primary-soft: #e8edff;
+      --accent: #77d3b8;
+      --danger: #ff7f8a;
+      --warning: #ffcf74;
+      --border: #dbe3ef;
+      --shadow: 0 18px 45px rgba(46, 71, 110, 0.12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef3ff 0%, #f6f8fc 45%, #eef6f2 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: min(1180px, 100%);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+    }
+
+    .sidebar,
+    .phone {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(219,227,239,0.9);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 760px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), #8ca2ff);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 10px 24px rgba(91,124,255,0.25);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .info-card {
+      background: linear-gradient(180deg, #f9fbff 0%, #f3f7ff 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .info-card h3, .mini-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .info-card p, .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.94rem;
+    }
+
+    .step-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      background: #fff;
+      color: var(--muted);
+      transition: .2s ease;
+    }
+
+    .step.active {
+      border-color: #cdd8ff;
+      background: var(--primary-soft);
+      color: var(--text);
+    }
+
+    .step.done {
+      border-color: #cfeee2;
+      background: #eefaf4;
+      color: var(--text);
+    }
+
+    .step-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #eef2f8;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #50627b;
+      flex-shrink: 0;
+    }
+
+    .step.active .step-index {
+      background: var(--primary);
+      color: white;
+    }
+
+    .step.done .step-index {
+      background: var(--accent);
+      color: white;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      background: #fff;
+      min-height: 110px;
+    }
+
+    .phone {
+      min-height: 760px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-frame {
+      width: min(420px, 100%);
+      height: 720px;
+      margin: 0 auto;
+      background: #f9fbff;
+      border: 10px solid #121826;
+      border-radius: 42px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(18,24,38,0.18);
+    }
+
+    .notch {
+      width: 42%;
+      height: 28px;
+      border-radius: 0 0 18px 18px;
+      background: #121826;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 28px 22px 110px;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 55%, #f4fbf8 100%);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-behavior: smooth;
+    }
+
+    .screen::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .screen::-webkit-scrollbar-thumb {
+      background: rgba(111, 127, 148, 0.28);
+      border-radius: 999px;
+    }
+
+    .screen::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .screen.active { display: flex; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .chip-row, .time-grid, .feedback-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .option-chip {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .18s ease;
+      font-size: 0.92rem;
+    }
+
+    .option-chip.selected {
+      border-color: transparent;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 10px 18px rgba(91,124,255,0.22);
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(49, 74, 110, 0.06);
+    }
+
+    .hero-card {
+      padding: 22px;
+      background: linear-gradient(135deg, #ffffff 0%, #edf3ff 100%);
+    }
+
+    .title {
+      font-size: 1.55rem;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+      position: sticky;
+      bottom: 0;
+      padding-top: 8px;
+      background: linear-gradient(180deg, rgba(248,251,255,0) 0%, rgba(248,251,255,0.94) 28%, rgba(244,251,248,1) 100%);
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 12px 28px rgba(91,124,255,0.24);
+      flex: 1;
+    }
+
+    .secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 1;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .summary-pill {
+      padding: 14px;
+      border-radius: 18px;
+      background: #f7faff;
+      border: 1px solid var(--border);
+    }
+
+    .summary-pill span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .task-card {
+      display: grid;
+      gap: 10px;
+      position: relative;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #eef4ff;
+      color: #4860bb;
+      white-space: nowrap;
+    }
+
+    .reason-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .reason-tag {
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #f6f8fb;
+      border: 1px solid var(--border);
+      color: #53657d;
+    }
+
+    .timer {
+      display: grid;
+      place-items: center;
+      height: 180px;
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at top, #ffffff 0%, #eef4ff 65%, #edf9f4 100%);
+    }
+
+    .timer strong {
+      font-size: 3rem;
+      letter-spacing: -0.04em;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+    }
+
+    .check-item input { accent-color: var(--accent); width: 18px; height: 18px; }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 24, 38, 0.34);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      background: white;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 26px 60px rgba(18,24,38,0.22);
+      border: 1px solid var(--border);
+    }
+
+    .feedback-option {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .feedback-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #243c98;
+    }
+
+    .success-panel {
+      display: grid;
+      gap: 16px;
+      text-align: center;
+      padding-top: 18px;
+    }
+
+    .success-badge {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #76d6ba, #5bbfa1);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      box-shadow: 0 16px 32px rgba(91,191,161,0.28);
+    }
+
+    .footer-note {
+      font-size: 0.82rem;
+      text-align: center;
+      color: var(--muted);
+      margin-top: auto;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <h1>MoodFlow</h1>
+          <p>High-fidelity HTML prototype</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Prototype goals</h3>
+        <p>This prototype covers your 3 main tasks: check-in, ML-style recommendations, and feedback with task replacement.</p>
+      </div>
+
+      <div class="step-list" id="stepList">
+        <div class="step active" data-step="home"><div class="step-index">1</div><div>Start session</div></div>
+        <div class="step" data-step="checkin"><div class="step-index">2</div><div>Mood check-in</div></div>
+        <div class="step" data-step="recommendations"><div class="step-index">3</div><div>Top 3 suggestions</div></div>
+        <div class="step" data-step="task"><div class="step-index">4</div><div>Task session</div></div>
+        <div class="step" data-step="result"><div class="step-index">5</div><div>Feedback + next step</div></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-card">
+          <h4>Current mood</h4>
+          <p id="sideMood">Not selected yet</p>
+        </div>
+        <div class="mini-card">
+          <h4>Time available</h4>
+          <p id="sideTime">Not selected yet</p>
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <h4>Prototype notes</h4>
+        <p>Use this in your website as the first computer prototype. The final screen returns users to the first page to start a new session.</p>
+      </div>
+    </aside>
+
+    <main class="phone">
+      <div class="phone-frame">
+        <div class="notch"></div>
+
+        <section class="screen active" id="homeScreen">
+          <div class="topbar"><span>9:41</span><span>Prototype</span></div>
+          <div class="card hero-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;">
+              <div>
+                <p style="margin:0;color:var(--primary);font-weight:700;">Welcome back</p>
+                <h2 class="title">Let your mood shape your next task.</h2>
+                <p class="subtitle">MoodFlow helps you pick something realistic based on your energy, focus, and available time.</p>
+              </div>
+              <div style="font-size:2rem;">✨</div>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-pill"><span>Task 1</span>Check how you feel</div>
+            <div class="summary-pill"><span>Task 2</span>Review top 3 suggestions</div>
+            <div class="summary-pill"><span>Task 3</span>Swap if it doesn't fit</div>
+            <div class="summary-pill"><span>Session style</span>Short, flexible, supportive</div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Today's mindset</div>
+            <p class="subtitle" style="margin-top:0;">Start a fresh productivity session with a 20-second check-in.</p>
+          </div>
+
+          <div class="button-row">
+            <button class="primary" onclick="goTo('checkin')">Start check-in</button>
+          </div>
+          <p class="footer-note">Paper prototype logic translated into an HTML flow.</p>
+        </section>
+
+        <section class="screen" id="checkinScreen">
+          <div class="topbar"><span>9:41</span><span>Check-in</span></div>
+          <div class="card hero-card">
+            <h2 class="title">How are you feeling right now?</h2>
+            <p class="subtitle">Choose the options that best match your current state. This helps generate more realistic tasks.</p>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Mood</div>
+            <div class="chip-row" id="moodOptions">
+              <button class="option-chip selected" data-value="Stressed">Stressed</button>
+              <button class="option-chip" data-value="Calm">Calm</button>
+              <button class="option-chip" data-value="Motivated">Motivated</button>
+              <button class="option-chip" data-value="Tired">Tired</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Energy level</div>
+            <div class="slider-wrap">
+              <span>Low</span>
+              <input type="range" id="energySlider" min="1" max="5" value="2" />
+              <span>High</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Focus level</div>
+            <div class="slider-wrap">
+              <span>Low</span>
+              <input type="range" id="focusSlider" min="1" max="5" value="2" />
+              <span>High</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Time available</div>
+            <div class="time-grid" id="timeOptions">
+              <button class="option-chip" data-value="5 mins">5 mins</button>
+              <button class="option-chip selected" data-value="20 mins">20 mins</button>
+              <button class="option-chip" data-value="30 mins">30 mins</button>
+              <button class="option-chip" data-value="45 mins">45 mins</button>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="secondary" onclick="goTo('home')">Back</button>
+            <button class="primary" onclick="generateRecommendations()">See recommendations</button>
+          </div>
+        </section>
+
+        <section class="screen" id="recommendationsScreen">
+          <div class="topbar"><span>9:41</span><span>Top 3 tasks</span></div>
+          <div class="card hero-card">
+            <h2 class="title">Here are your top 3 suggestions.</h2>
+            <p class="subtitle" id="recommendationSummary">Based on your current check-in.</p>
+          </div>
+
+          <div id="taskList" style="display:grid;gap:14px;"></div>
+
+          <div class="button-row">
+            <button class="secondary" onclick="goTo('checkin')">Edit check-in</button>
+            <button class="ghost" onclick="generateRecommendations(true)">Refresh list</button>
+          </div>
+        </section>
+
+        <section class="screen" id="taskScreen">
+          <div class="topbar"><span>9:41</span><span>Task session</span></div>
+          <div class="card hero-card">
+            <h2 class="title" id="selectedTaskTitle">Task title</h2>
+            <p class="subtitle" id="selectedTaskReason">Task reason</p>
+          </div>
+
+          <div class="timer">
+            <div>
+              <div style="text-align:center;color:var(--muted);margin-bottom:6px;">Focus timer</div>
+              <strong id="timerValue">15:00</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Suggested checklist</div>
+            <div class="checklist" id="checklistItems">
+              <label class="check-item"><input type="checkbox" /> Break task into 2 small steps</label>
+              <label class="check-item"><input type="checkbox" /> Complete the easiest part first</label>
+              <label class="check-item"><input type="checkbox" /> Stop when the timer ends</label>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="secondary" onclick="openFeedback()">Stop / Not working</button>
+            <button class="primary" onclick="completeTask()">Mark as done</button>
+          </div>
+        </section>
+
+        <section class="screen" id="resultScreen">
+          <div class="topbar"><span>9:41</span><span>Session result</span></div>
+          <div class="success-panel">
+            <div class="success-badge" id="resultIcon">✓</div>
+            <div>
+              <h2 class="title" id="resultTitle">Nice work.</h2>
+              <p class="subtitle" id="resultText">You completed a task that matched your current state.</p>
+            </div>
+          </div>
+
+          <div class="card" id="replacementCard">
+            <div class="section-title">Alternative suggestion</div>
+            <div id="replacementContent"></div>
+          </div>
+
+          <div class="button-row" id="resultButtons">
+            <button class="secondary" onclick="startReplacement()" id="tryAnotherBtn">Start this instead</button>
+            <button class="primary" onclick="resetFlow()">Return to home</button>
+          </div>
+        </section>
+
+        <div class="modal-backdrop" id="feedbackModal">
+          <div class="modal">
+            <h3 style="margin:0 0 6px;font-size:1.3rem;">Quick feedback</h3>
+            <p class="subtitle" style="margin:0 0 14px;">Why didn't this task feel right?</p>
+            <button class="feedback-option selected" data-feedback="Too hard right now">Too hard right now</button>
+            <button class="feedback-option" data-feedback="Can't focus">Can't focus</button>
+            <button class="feedback-option" data-feedback="Not enough time">Not enough time</button>
+            <button class="feedback-option" data-feedback="Not interested">Not interested</button>
+            <div class="button-row" style="margin-top:14px;">
+              <button class="secondary" onclick="closeFeedback()">Cancel</button>
+              <button class="primary" onclick="submitFeedback()">Swap task</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      mood: 'Stressed',
+      energy: 2,
+      focus: 2,
+      time: '20 mins',
+      recommendations: [],
+      selectedTask: null,
+      replacementTask: null,
+      feedback: 'Too hard right now'
+    };
+
+    const taskPool = [
+      { title: 'Email TA', time: 5, effort: 1, focus: 1, moodFit: ['Stressed','Tired'], reasons: ['Quick win', 'Low effort', 'Short time'] },
+      { title: 'Review flashcards', time: 15, effort: 2, focus: 2, moodFit: ['Stressed','Calm','Tired'], reasons: ['Light focus', 'Steady progress'] },
+      { title: 'Outline essay intro', time: 20, effort: 3, focus: 3, moodFit: ['Calm','Motivated'], reasons: ['Build momentum', 'Clear starting point'] },
+      { title: 'Clean up to-do list', time: 10, effort: 1, focus: 1, moodFit: ['Stressed','Tired','Calm'], reasons: ['Organizing task', 'Low pressure'] },
+      { title: 'Start coding section A', time: 30, effort: 4, focus: 4, moodFit: ['Motivated','Calm'], reasons: ['Deep work', 'High focus fit'] },
+      { title: 'Read one lecture slide set', time: 20, effort: 2, focus: 2, moodFit: ['Calm','Stressed'], reasons: ['Manageable chunk', 'Moderate focus'] }
+    ];
+
+    function updateSidebar() {
+      document.getElementById('sideMood').textContent = state.mood + ` • Energy ${state.energy}/5 • Focus ${state.focus}/5`;
+      document.getElementById('sideTime').textContent = state.time;
+    }
+
+    function setActiveStep(stepKey) {
+      const order = ['home', 'checkin', 'recommendations', 'task', 'result'];
+      const currentIndex = order.indexOf(stepKey);
+      document.querySelectorAll('.step').forEach(step => {
+        const idx = order.indexOf(step.dataset.step);
+        step.classList.remove('active', 'done');
+        if (idx < currentIndex) step.classList.add('done');
+        if (idx === currentIndex) step.classList.add('active');
+      });
+    }
+
+    function goTo(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screen + 'Screen').classList.add('active');
+      setActiveStep(screen);
+    }
+
+    function bindChipGroup(containerId, stateKey) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('.option-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          container.querySelectorAll('.option-chip').forEach(c => c.classList.remove('selected'));
+          chip.classList.add('selected');
+          state[stateKey] = chip.dataset.value;
+          updateSidebar();
+        });
+      });
+    }
+
+    bindChipGroup('moodOptions', 'mood');
+    bindChipGroup('timeOptions', 'time');
+
+    document.getElementById('energySlider').addEventListener('input', (e) => {
+      state.energy = Number(e.target.value);
+      updateSidebar();
+    });
+
+    document.getElementById('focusSlider').addEventListener('input', (e) => {
+      state.focus = Number(e.target.value);
+      updateSidebar();
+    });
+
+    document.querySelectorAll('.feedback-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.feedback-option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.feedback = btn.dataset.feedback;
+      });
+    });
+
+    function parseMinutes(label) {
+      return Number(label.split(' ')[0]);
+    }
+
+    function generateRecommendations(refresh = false) {
+      const available = parseMinutes(state.time);
+      const scored = taskPool.map(task => {
+        let score = 0;
+        if (task.moodFit.includes(state.mood)) score += 4;
+        score += Math.max(0, 4 - Math.abs(task.time - available) / 5);
+        score += Math.max(0, 4 - Math.abs(task.focus - state.focus));
+        score += Math.max(0, 4 - Math.abs(task.effort - state.energy));
+        if (refresh) score += Math.random() * 2.5;
+        return { ...task, score };
+      }).sort((a, b) => b.score - a.score);
+
+      state.recommendations = scored.slice(0, 3);
+      state.replacementTask = state.recommendations[1] || null;
+
+      document.getElementById('recommendationSummary').textContent =
+        `Based on ${state.mood.toLowerCase()} mood, energy ${state.energy}/5, focus ${state.focus}/5, and ${state.time.toLowerCase()} available.`;
+
+      const taskList = document.getElementById('taskList');
+      taskList.innerHTML = '';
+      state.recommendations.forEach((task, index) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'card task-card';
+        wrap.innerHTML = `
+          <div class="task-top">
+            <div>
+              <h3 style="margin:0 0 6px;font-size:1.1rem;">${index + 1}. ${task.title}</h3>
+              <p class="subtitle" style="margin:0;">Estimated time: ${task.time} mins</p>
+            </div>
+            <div class="badge">Top match</div>
+          </div>
+          <div class="reason-list">${task.reasons.map(r => `<span class="reason-tag">${r}</span>`).join('')}</div>
+          <button class="primary" onclick="startTask(${index})">Start this task</button>
+        `;
+        taskList.appendChild(wrap);
+      });
+      goTo('recommendations');
+    }
+
+    function startTask(index) {
+      state.selectedTask = state.recommendations[index];
+      document.getElementById('selectedTaskTitle').textContent = state.selectedTask.title;
+      document.getElementById('selectedTaskReason').textContent = `Why this fits: ${state.selectedTask.reasons.join(' • ')}`;
+      document.getElementById('timerValue').textContent = `${String(state.selectedTask.time).padStart(2,'0')}:00`;
+
+      const checklistItems = document.getElementById('checklistItems');
+      checklistItems.innerHTML = `
+        <label class="check-item"><input type="checkbox" /> Start with the easiest piece</label>
+        <label class="check-item"><input type="checkbox" /> Work for ${state.selectedTask.time} minutes max</label>
+        <label class="check-item"><input type="checkbox" /> Stop and switch if it feels too heavy</label>
+      `;
+      goTo('task');
+    }
+
+    function openFeedback() {
+      document.getElementById('feedbackModal').classList.add('show');
+    }
+
+    function closeFeedback() {
+      document.getElementById('feedbackModal').classList.remove('show');
+    }
+
+    function submitFeedback() {
+      closeFeedback();
+      const replacement = state.recommendations.find(task => task.title !== state.selectedTask.title) || state.recommendations[1];
+      state.replacementTask = replacement;
+      document.getElementById('resultIcon').textContent = '↺';
+      document.getElementById('resultTitle').textContent = 'Let’s try a better fit.';
+      document.getElementById('resultText').textContent = `You stopped because: ${state.feedback}. MoodFlow suggests a lighter alternative.`;
+      document.getElementById('replacementContent').innerHTML = `
+        <div style="display:grid;gap:8px;">
+          <strong style="font-size:1.05rem;">${replacement.title}</strong>
+          <span style="color:var(--muted);">${replacement.time} mins • ${replacement.reasons.join(' • ')}</span>
+        </div>
+      `;
+      document.getElementById('replacementCard').classList.remove('hidden');
+      document.getElementById('tryAnotherBtn').classList.remove('hidden');
+      goTo('result');
+    }
+
+    function completeTask() {
+      document.getElementById('resultIcon').textContent = '✓';
+      document.getElementById('resultTitle').textContent = 'Nice work.';
+      document.getElementById('resultText').textContent = `You completed "${state.selectedTask.title}" and can begin a new session when you're ready.`;
+      document.getElementById('replacementCard').classList.add('hidden');
+      document.getElementById('tryAnotherBtn').classList.add('hidden');
+      goTo('result');
+    }
+
+    function startReplacement() {
+      if (!state.replacementTask) return;
+      const replacementIndex = state.recommendations.findIndex(t => t.title === state.replacementTask.title);
+      startTask(replacementIndex >= 0 ? replacementIndex : 1);
+    }
+
+    function resetFlow() {
+      state.selectedTask = null;
+      state.replacementTask = null;
+      state.feedback = 'Too hard right now';
+      document.querySelectorAll('.feedback-option').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === 0);
+      });
+      goTo('home');
+    }
+
+    updateSidebar();
+  </script>
+</body>
+</html>
