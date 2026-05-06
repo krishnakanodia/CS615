@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodFlow — Tasks that match how you feel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Warm pastel palette */
+      --cream: #fdf8f3;
+      --cream-deep: #f7eee2;
+      --peach: #ffd9c2;
+      --peach-soft: #ffe8d6;
+      --sage: #b8d0bd;
+      --sage-soft: #d9e7dc;
+      --sage-deep: #7fa087;
+      --lavender: #d4c8e8;
+      --lavender-soft: #e8e0f3;
+      --terracotta: #d97757;
+      --terracotta-deep: #b85a3e;
+      --ink: #2d2418;
+      --ink-soft: #5c5040;
+      --muted: #8a7d6c;
+      --line: #ebe0d1;
+      --line-soft: #f3ead9;
+      --white: #ffffff;
+
+      --radius-sm: 14px;
+      --radius: 22px;
+      --radius-lg: 32px;
+      --shadow-soft: 0 8px 28px rgba(75, 57, 36, 0.06);
+      --shadow-md: 0 18px 48px rgba(75, 57, 36, 0.10);
+      --shadow-lg: 0 32px 80px rgba(75, 57, 36, 0.14);
+
+      --display: 'Fraunces', Georgia, serif;
+      --body: 'DM Sans', -apple-system, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--body);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at top left, rgba(255, 217, 194, 0.45) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(184, 208, 189, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse at center, rgba(212, 200, 232, 0.18) 0%, transparent 60%),
+        var(--cream);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+      z-index: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      background: rgba(255, 252, 247, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(235, 224, 209, 0.8);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      align-self: start;
+      position: sticky;
+      top: 32px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--peach) 0%, var(--terracotta) 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 22px rgba(217, 119, 87, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.5), transparent 50%);
+    }
+
+    .logo-wrap svg { position: relative; z-index: 1; }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-style: italic;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .quote-card {
+      background: linear-gradient(135deg, var(--peach-soft) 0%, var(--cream-deep) 100%);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      border: 1px solid rgba(255, 217, 194, 0.5);
+    }
+
+    .quote-card::before {
+      content: '"';
+      position: absolute;
+      top: 0;
+      left: 14px;
+      font-family: var(--display);
+      font-size: 4rem;
+      color: var(--terracotta);
+      opacity: 0.25;
+      line-height: 1;
+    }
+
+    .quote-card p {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.05rem;
+      line-height: 1.4;
+      color: var(--ink);
+      font-style: italic;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .quote-card cite {
+      display: block;
+      margin-top: 10px;
+      font-family: var(--body);
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: normal;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .progress-block h3 {
+      margin: 0 0 14px;
+      font-family: var(--body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .step-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      transition: all 0.3s ease;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .step.active {
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .step.done {
+      color: var(--sage-deep);
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--line-soft);
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+
+    .step.active .step-dot {
+      background: linear-gradient(135deg, var(--terracotta), var(--peach));
+      color: white;
+      box-shadow: 0 4px 12px rgba(217, 119, 87, 0.3);
+    }
+
+    .step.done .step-dot {
+      background: var(--sage);
+      color: white;
+    }
+
+    .step.done .step-dot::after {
+      content: '✓';
+    }
+
+    .step.done .step-dot span { display: none; }
+
+    .state-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .state-card h4 {
+      margin: 0 0 12px;
+      font-family: var(--body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .state-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line-soft);
+      font-size: 0.92rem;
+    }
+
+    .state-row:last-child { border-bottom: none; }
+    .state-row .key { color: var(--muted); }
+    .state-row .val { color: var(--ink); font-weight: 500; }
+
+    .meter {
+      display: inline-flex;
+      gap: 3px;
+      vertical-align: middle;
+    }
+
+    .meter span {
+      width: 6px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--line);
+    }
+
+    .meter span.on { background: var(--terracotta); }
+
+    /* ─── PHONE FRAME ─── */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      padding: 20px 0;
+      width: 100%;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      flex-shrink: 0;
+      height: 820px;
+      background: var(--ink);
+      border-radius: 52px;
+      padding: 14px;
+      position: relative;
+      box-shadow:
+        0 50px 100px rgba(45, 36, 24, 0.25),
+        0 20px 40px rgba(45, 36, 24, 0.15),
+        inset 0 0 0 2px rgba(255,255,255,0.06);
+    }
+
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -3px;
+      width: 3px;
+      height: 80px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px 0 0 2px;
+      transform: translateY(-50%);
+    }
+
+    .phone-frame::after {
+      content: '';
+      position: absolute;
+      top: 30%;
+      right: -3px;
+      width: 3px;
+      height: 50px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 26px;
+      background: var(--ink);
+      border-radius: 0 0 18px 18px;
+      z-index: 10;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 40px 24px 24px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: none;
+      flex-direction: column;
+      animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .screen.active { display: flex; }
+
+    .screen > * { flex-shrink: 0; }
+
+    .screen::-webkit-scrollbar { width: 0; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .status-bar .signals {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .status-bar .signals span {
+      display: inline-block;
+      width: 3px;
+      background: var(--ink);
+      border-radius: 1px;
+    }
+    .status-bar .signals span:nth-child(1) { height: 4px; }
+    .status-bar .signals span:nth-child(2) { height: 6px; }
+    .status-bar .signals span:nth-child(3) { height: 8px; }
+    .status-bar .signals span:nth-child(4) { height: 10px; }
+
+    /* ─── HOME SCREEN ─── */
+    .hero {
+      margin-top: 14px;
+      padding: 28px 22px 26px;
+      background: linear-gradient(140deg, var(--peach-soft) 0%, var(--cream) 60%, var(--sage-soft) 100%);
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .hero-orbs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(24px);
+      opacity: 0.6;
+    }
+
+    .orb.o1 { width: 80px; height: 80px; top: -20px; right: -10px; background: var(--terracotta); opacity: 0.25; }
+    .orb.o2 { width: 60px; height: 60px; bottom: -15px; left: 30px; background: var(--sage); opacity: 0.4; }
+
+    .hero-eyebrow {
+      font-family: var(--body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin: 0 0 10px;
+      position: relative;
+    }
+
+    .hero h2 {
+      margin: 0 0 12px;
+      font-family: var(--display);
+      font-size: 2.1rem;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .hero h2 em {
+      font-style: italic;
+      color: var(--terracotta);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .home-cards {
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .feature-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: transform 0.2s ease;
+    }
+
+    .feature-row:hover {
+      transform: translateX(2px);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .feature-icon.a { background: var(--peach-soft); color: var(--terracotta); }
+    .feature-icon.b { background: var(--sage-soft); color: var(--sage-deep); }
+    .feature-icon.c { background: var(--lavender-soft); color: #6b5b8c; }
+
+    .feature-row h4 {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .feature-row p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 20px;
+    }
+
+    button {
+      font-family: var(--body);
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 16px 22px;
+      border-radius: 18px;
+      flex: 1;
+      box-shadow: 0 12px 24px rgba(45, 36, 24, 0.18);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary:hover { background: #1a140a; box-shadow: 0 14px 28px rgba(45, 36, 24, 0.25); }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--ink);
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      flex: 1;
+    }
+
+    .btn-secondary:hover { background: var(--cream-deep); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px dashed var(--line);
+      font-size: 0.88rem;
+    }
+
+    .btn-ghost:hover { color: var(--ink); border-color: var(--muted); }
+
+    .btn-tonal {
+      background: var(--peach-soft);
+      color: var(--terracotta-deep);
+      padding: 14px 20px;
+      border-radius: 16px;
+      flex: 1;
+      font-weight: 600;
+    }
+
+    .btn-tonal:hover { background: var(--peach); }
+
+    /* ─── CHECK-IN SCREEN ─── */
+    .screen-header {
+      margin-top: 12px;
+      margin-bottom: 22px;
+    }
+
+    .screen-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin: 0 0 8px;
+    }
+
+    .screen-header h2 {
+      margin: 0 0 6px;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+    }
+
+    .screen-header h2 em { font-style: italic; }
+
+    .screen-header p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .field-label .lbl {
+      font-family: var(--body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .field-label .helper {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mood-chip {
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mood-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mood-chip .emoji {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .mood-chip .name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .mood-chip.selected {
+      background: var(--peach-soft);
+      border-color: var(--terracotta);
+      box-shadow: 0 8px 20px rgba(217, 119, 87, 0.18);
+    }
+
+    .slider-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+
+    .slider-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-track .end {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--peach), var(--terracotta));
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--terracotta);
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(217, 119, 87, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--terracotta);
+      cursor: pointer;
+    }
+
+    .slider-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+
+    .slider-readout .level {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .slider-readout .descr {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-chip {
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .time-chip strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .time-chip span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .time-chip.selected {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .time-chip.selected strong { color: var(--cream); }
+    .time-chip.selected span { color: rgba(253, 248, 243, 0.7); }
+
+    /* ─── RECOMMENDATIONS ─── */
+    .why-banner {
+      background: linear-gradient(135deg, var(--lavender-soft), var(--peach-soft));
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .why-banner .icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--white);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--display);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--terracotta);
+    }
+
+    .why-banner h4 {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .why-banner p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--peach);
+    }
+
+    .task-card.top {
+      background: linear-gradient(135deg, var(--white) 0%, var(--peach-soft) 100%);
+      border-color: var(--peach);
+    }
+
+    .task-rank {
+      position: absolute;
+      top: -8px;
+      left: 18px;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: var(--display);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .task-card.top .task-rank {
+      background: var(--terracotta);
+      color: white;
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+      margin-top: 6px;
+    }
+
+    .task-head h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .task-time {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--terracotta);
+      white-space: nowrap;
+      background: var(--cream);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .task-fit {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+
+    .task-fit strong {
+      color: var(--terracotta-deep);
+      font-weight: 600;
+    }
+
+    .task-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .task-tag {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--cream-deep);
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .task-tag.match {
+      background: var(--sage-soft);
+      color: var(--sage-deep);
+    }
+
+    .task-cta {
+      width: 100%;
+      background: transparent;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .task-card.top .task-cta {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .task-cta:hover { background: var(--ink); color: var(--cream); }
+
+    /* ─── TASK SCREEN ─── */
+    .focus-card {
+      background: linear-gradient(140deg, var(--ink) 0%, #3d3122 100%);
+      color: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .focus-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, var(--terracotta) 0%, transparent 70%);
+      opacity: 0.4;
+    }
+
+    .focus-card .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--peach);
+      margin: 0 0 8px;
+      position: relative;
+    }
+
+    .focus-card h2 {
+      margin: 0 0 10px;
+      font-family: var(--display);
+      font-size: 1.6rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      position: relative;
+    }
+
+    .focus-card .why {
+      margin: 0;
+      font-size: 0.88rem;
+      color: rgba(253, 248, 243, 0.75);
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .timer-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      margin: 16px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timer-card .ring {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .timer-card .ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-card .ring circle {
+      fill: none;
+      stroke-width: 6;
+    }
+
+    .timer-card .ring .bg-track { stroke: var(--line-soft); }
+
+    .timer-card .ring .progress-track {
+      stroke: url(#timerGradient);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear;
+    }
+
+    .timer-readout {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .timer-readout div {
+      text-align: center;
+    }
+
+    .timer-readout .lbl {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .timer-readout .time {
+      font-family: var(--display);
+      font-size: 2.6rem;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .timer-btn {
+      background: var(--cream-deep);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .timer-btn.run {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    .checklist-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .checklist-card h4 {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      cursor: pointer;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+
+    .check-item:last-child { border-bottom: none; }
+
+    .check-item input { display: none; }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid var(--line);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      background: var(--white);
+    }
+
+    .check-item input:checked + .check-box {
+      background: var(--sage);
+      border-color: var(--sage-deep);
+    }
+
+    .check-item input:checked + .check-box::after {
+      content: '✓';
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .check-item .label {
+      font-size: 0.92rem;
+      color: var(--ink);
+      transition: all 0.2s ease;
+    }
+
+    .check-item input:checked ~ .label {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .swap-bar {
+      margin-top: 14px;
+      background: var(--lavender-soft);
+      border: 1px dashed #b8a8d4;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .swap-bar:hover {
+      background: #ddd1ed;
+    }
+
+    .swap-bar .swap-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--white);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #6b5b8c;
+      font-weight: 700;
+    }
+
+    .swap-bar .swap-text {
+      flex: 1;
+    }
+
+    .swap-bar h5 {
+      margin: 0 0 2px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .swap-bar p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+
+    .swap-bar .arrow {
+      color: #6b5b8c;
+      font-size: 1.2rem;
+    }
+
+    /* ─── RESULT SCREEN ─── */
+    .result-card {
+      margin-top: 12px;
+      padding: 32px 22px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card.done {
+      background: linear-gradient(140deg, var(--sage-soft) 0%, var(--cream) 60%, var(--peach-soft) 100%);
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    .result-card.swap {
+      background: linear-gradient(140deg, var(--lavender-soft) 0%, var(--cream) 60%, var(--peach-soft) 100%);
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    .result-badge {
+      width: 88px;
+      height: 88px;
+      border-radius: 28px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      font-size: 2.2rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .result-card.done .result-badge {
+      background: linear-gradient(135deg, var(--sage), var(--sage-deep));
+      color: white;
+    }
+
+    .result-card.swap .result-badge {
+      background: linear-gradient(135deg, var(--lavender), #9a87b8);
+      color: white;
+    }
+
+    .result-card h2 {
+      margin: 0 0 10px;
+      font-family: var(--display);
+      font-size: 1.8rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .result-card h2 em { font-style: italic; }
+
+    .result-card .summary {
+      margin: 0 0 18px;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .completion-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(125, 100, 73, 0.2);
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat .v {
+      font-family: var(--display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .stat .l {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .replacement-preview {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .replacement-preview .head {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .replacement-preview h4 {
+      margin: 0 0 6px;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .replacement-preview p {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+
+    .replacement-preview .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── MODAL ─── */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(45, 36, 24, 0.4);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      background: var(--cream);
+      border-radius: 28px 28px 0 0;
+      padding: 24px 22px 22px;
+      animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      max-height: 80%;
+      overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--line);
+      border-radius: 999px;
+      margin: 0 auto 16px;
+    }
+
+    .modal h3 {
+      margin: 0 0 6px;
+      font-family: var(--display);
+      font-size: 1.4rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .modal .sub {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    .feedback-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .feedback-option {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      font-size: 0.93rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-option:hover {
+      border-color: var(--terracotta);
+    }
+
+    .feedback-option .em {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .feedback-option.selected {
+      background: var(--peach-soft);
+      border-color: var(--terracotta);
+    }
+
+    /* ─── MY TASKS / TASK INPUT ─── */
+    .home-secondary {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .home-secondary .btn-secondary {
+      font-size: 0.88rem;
+      padding: 13px 14px;
+    }
+
+    .empty-state {
+      background: var(--white);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--cream-deep);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--terracotta);
+    }
+
+    .empty-state h4 {
+      margin: 0 0 6px;
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .my-task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .my-task-item {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .my-task-item:hover {
+      border-color: var(--peach);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .my-task-item .body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .my-task-item h5 {
+      margin: 0 0 6px;
+      font-family: var(--display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .my-task-item .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .my-task-item .meta .task-tag {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+    }
+
+    .my-task-item .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .my-task-item .delete-btn:hover {
+      background: var(--peach-soft);
+      color: var(--terracotta-deep);
+    }
+
+    .text-input {
+      width: 100%;
+      font-family: var(--body);
+      font-size: 0.96rem;
+      color: var(--ink);
+      background: var(--white);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.12);
+    }
+
+    .text-input::placeholder {
+      color: var(--muted);
+    }
+
+    .mood-grid.compact {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .mood-grid.compact .mood-chip {
+      padding: 10px 6px;
+      gap: 4px;
+    }
+
+    .mood-grid.compact .mood-chip .emoji {
+      font-size: 1.3rem;
+    }
+
+    .mood-grid.compact .mood-chip .name {
+      font-size: 0.78rem;
+    }
+
+    .user-task-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sage-deep);
+      background: var(--sage-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--cream);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ─── SIDEBAR FOOTER ─── */
+    .side-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .side-footer strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 980px) {
+      body { padding: 16px 8px; }
+      .phone-frame {
+        max-width: 400px;
+        height: 760px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .phone-frame {
+        max-width: 100%;
+        height: 720px;
+        padding: 8px;
+        border-radius: 36px;
+      }
+      .phone-screen { border-radius: 28px; }
+      .screen { padding: 36px 18px 18px; }
+      .hero h2 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ════════════ PHONE ════════════ -->
+    <main class="phone-stage">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="notch"></div>
+
+          <!-- ─── HOME ─── -->
+          <section class="screen active" id="homeScreen">
+            <div class="hero">
+              <div class="hero-orbs">
+                <div class="orb o1"></div>
+                <div class="orb o2"></div>
+              </div>
+              <p class="hero-eyebrow">Welcome back</p>
+              <h2>Find a task that <em>fits</em> the way you feel today.</h2>
+            </div>
+
+            <div class="home-cards">
+              <div class="feature-row">
+                <div class="feature-icon a">1</div>
+                <div>
+                  <h4>Quick mood check-in</h4>
+                  <p>Share how you feel, your energy, and how long you've got. Takes about 20 seconds.</p>
+                </div>
+              </div>
+              <div class="feature-row">
+                <div class="feature-icon b">2</div>
+                <div>
+                  <h4>See your top 3 picks</h4>
+                  <p>Each suggestion explains exactly why it fits your current state.</p>
+                </div>
+              </div>
+              <div class="feature-row">
+                <div class="feature-icon c">3</div>
+                <div>
+                  <h4>Swap anytime, no pressure</h4>
+                  <p>If a task isn't clicking, switch in one tap. We'll suggest something lighter.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-primary" onclick="goTo('checkin')">Start a check-in →</button>
+            </div>
+            <div class="home-secondary">
+              <button class="btn-secondary" onclick="goTo('myTasks')">＋ My tasks</button>
+            </div>
+          </section>
+
+          <!-- ─── ALL SET (no tasks) ─── -->
+          <section class="screen" id="allSetScreen">
+            <div class="hero">
+              <div class="hero-orbs">
+                <div class="orb o1"></div>
+                <div class="orb o2"></div>
+              </div>
+              <p class="hero-eyebrow">All set</p>
+              <h2>You have <em>nothing</em> on your plate.</h2>
+            </div>
+
+            <div class="empty-state" style="margin-top: 18px;">
+              <div class="icon">✓</div>
+              <h4>Enjoy the moment</h4>
+              <p>You haven't added any tasks yet — so there's nothing to do right now. Take the break, or add something to your library when you're ready.</p>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-secondary" onclick="goTo('home')">← Home</button>
+              <button class="btn-primary" onclick="goTo('myTasks')">＋ Add a task</button>
+            </div>
+          </section>
+
+          <!-- ─── MY TASKS ─── -->
+          <section class="screen" id="myTasksScreen">
+            <div class="screen-header">
+              <p class="screen-eyebrow">Your task library</p>
+              <h2>Tasks <em>you've added</em>.</h2>
+              <p>These get matched to your mood alongside MoodFlow's built-in suggestions.</p>
+            </div>
+
+            <div id="myTasksContainer"></div>
+
+            <div class="btn-row">
+              <button class="btn-secondary" onclick="goTo('home')">← Back</button>
+              <button class="btn-primary" onclick="openAddTask()">＋ Add a task</button>
+            </div>
+          </section>
+
+          <!-- ─── ADD TASK ─── -->
+          <section class="screen" id="addTaskScreen">
+            <div class="screen-header">
+              <p class="screen-eyebrow">New task</p>
+              <h2>Add something to <em>your library</em>.</h2>
+              <p>The more we know about it, the better we can match it to your mood.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">What's the task?</span>
+              </div>
+              <input type="text" class="text-input" id="taskTitleInput" placeholder="e.g. Reply to Sam's email" maxlength="80" />
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">How long will it take?</span>
+                <span class="helper">Roughly</span>
+              </div>
+              <div class="time-grid" id="newTaskTimeOptions">
+                <button class="time-chip" data-value="5"><strong>5</strong><span>mins</span></button>
+                <button class="time-chip selected" data-value="15"><strong>15</strong><span>mins</span></button>
+                <button class="time-chip" data-value="30"><strong>30</strong><span>mins</span></button>
+                <button class="time-chip" data-value="45"><strong>45</strong><span>mins</span></button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Effort needed</span>
+                <span class="helper" id="newTaskEffortHelper">Mid</span>
+              </div>
+              <div class="slider-card">
+                <div class="slider-track">
+                  <span class="end">Light</span>
+                  <input type="range" id="newTaskEffortSlider" min="1" max="5" value="3" />
+                  <span class="end">Heavy</span>
+                </div>
+                <div class="slider-readout">
+                  <span class="level" id="newTaskEffortLevel">Level 3</span>
+                  <span class="descr" id="newTaskEffortDescr">Steady push</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Focus needed</span>
+                <span class="helper" id="newTaskFocusHelper">Mid</span>
+              </div>
+              <div class="slider-card">
+                <div class="slider-track">
+                  <span class="end">Easy</span>
+                  <input type="range" id="newTaskFocusSlider" min="1" max="5" value="3" />
+                  <span class="end">Deep</span>
+                </div>
+                <div class="slider-readout">
+                  <span class="level" id="newTaskFocusLevel">Level 3</span>
+                  <span class="descr" id="newTaskFocusDescr">Some concentration</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Good for which moods?</span>
+                <span class="helper">Pick any</span>
+              </div>
+              <div class="mood-grid compact" id="newTaskMoodOptions">
+                <button class="mood-chip" data-value="Stressed"><span class="emoji">😣</span><span class="name">Stressed</span></button>
+                <button class="mood-chip" data-value="Calm"><span class="emoji">🌿</span><span class="name">Calm</span></button>
+                <button class="mood-chip" data-value="Motivated"><span class="emoji">⚡</span><span class="name">Motivated</span></button>
+                <button class="mood-chip" data-value="Tired"><span class="emoji">🌙</span><span class="name">Tired</span></button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-secondary" onclick="goTo('myTasks')">Cancel</button>
+              <button class="btn-primary" onclick="saveNewTask()">Save task ✓</button>
+            </div>
+          </section>
+
+          <!-- ─── CHECK-IN ─── -->
+          <section class="screen" id="checkinScreen">
+            <div class="screen-header">
+              <p class="screen-eyebrow">Step 1 of 3</p>
+              <h2>How are you <em>showing up</em> right now?</h2>
+              <p>Your answers shape the recommendations on the next page.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Mood</span>
+                <span class="helper">Pick the closest one</span>
+              </div>
+              <div class="mood-grid" id="moodOptions">
+                <button class="mood-chip" data-value="Stressed"><span class="emoji">😣</span><span class="name">Stressed</span></button>
+                <button class="mood-chip" data-value="Calm"><span class="emoji">🌿</span><span class="name">Calm</span></button>
+                <button class="mood-chip" data-value="Motivated"><span class="emoji">⚡</span><span class="name">Motivated</span></button>
+                <button class="mood-chip" data-value="Tired"><span class="emoji">🌙</span><span class="name">Tired</span></button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Energy</span>
+                <span class="helper" id="energyHelper">Mid</span>
+              </div>
+              <div class="slider-card">
+                <div class="slider-track">
+                  <span class="end">Low</span>
+                  <input type="range" id="energySlider" min="1" max="5" value="3" />
+                  <span class="end">High</span>
+                </div>
+                <div class="slider-readout">
+                  <span class="level" id="energyLevel">Level 3</span>
+                  <span class="descr" id="energyDescr">Steady, can keep going</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Focus</span>
+                <span class="helper" id="focusHelper">Mid</span>
+              </div>
+              <div class="slider-card">
+                <div class="slider-track">
+                  <span class="end">Scattered</span>
+                  <input type="range" id="focusSlider" min="1" max="5" value="3" />
+                  <span class="end">Sharp</span>
+                </div>
+                <div class="slider-readout">
+                  <span class="level" id="focusLevel">Level 3</span>
+                  <span class="descr" id="focusDescr">Can focus with effort</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span class="lbl">Time available</span>
+                <span class="helper">Right now</span>
+              </div>
+              <div class="time-grid" id="timeOptions">
+                <button class="time-chip" data-value="5"><strong>5</strong><span>mins</span></button>
+                <button class="time-chip selected" data-value="20"><strong>20</strong><span>mins</span></button>
+                <button class="time-chip" data-value="30"><strong>30</strong><span>mins</span></button>
+                <button class="time-chip" data-value="45"><strong>45</strong><span>mins</span></button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-secondary" onclick="goTo('home')">Back</button>
+              <button class="btn-primary" onclick="generateRecommendations()">See my matches →</button>
+            </div>
+          </section>
+
+          <!-- ─── RECOMMENDATIONS ─── -->
+          <section class="screen" id="recommendationsScreen">
+            <div class="screen-header">
+              <p class="screen-eyebrow">Step 2 of 3</p>
+              <h2>Your top 3 <em>matches</em>.</h2>
+              <p>Each one is picked specifically for how you're feeling right now.</p>
+            </div>
+
+            <div class="why-banner">
+              <div class="icon">i</div>
+              <div>
+                <h4>Why these tasks?</h4>
+                <p id="whyBannerText">Based on your check-in, these tasks fit your mood and the time you have.</p>
+              </div>
+            </div>
+
+            <div class="task-list" id="taskList"></div>
+
+            <div class="btn-row">
+              <button class="btn-secondary" onclick="goTo('checkin')">Edit check-in</button>
+              <button class="btn-ghost" onclick="generateRecommendations(true)">↻ Refresh</button>
+            </div>
+          </section>
+
+          <!-- ─── TASK ─── -->
+          <section class="screen" id="taskScreen">
+            <div class="screen-header" style="margin-bottom: 8px;">
+              <p class="screen-eyebrow">Step 3 of 3 · In session</p>
+            </div>
+
+            <div class="focus-card">
+              <p class="eyebrow">Now focusing on</p>
+              <h2 id="selectedTaskTitle">Task title</h2>
+              <p class="why" id="selectedTaskReason">Why this fits…</p>
+            </div>
+
+            <div class="timer-card">
+              <div class="ring">
+                <svg viewBox="0 0 200 200">
+                  <defs>
+                    <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ffd9c2"/>
+                      <stop offset="100%" stop-color="#d97757"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="bg-track" cx="100" cy="100" r="88"/>
+                  <circle class="progress-track" id="progressRing" cx="100" cy="100" r="88"
+                    stroke-dasharray="552.92" stroke-dashoffset="0"/>
+                </svg>
+                <div class="timer-readout">
+                  <div>
+                    <div class="lbl">Focus timer</div>
+                    <div class="time" id="timerValue">15:00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="timer-controls">
+                <button class="timer-btn run" id="timerToggle" onclick="toggleTimer()">▶ Start</button>
+                <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="checklist-card">
+              <h4>Suggested approach</h4>
+              <div id="checklistItems"></div>
+            </div>
+
+            <div class="swap-bar" onclick="openFeedback()">
+              <div class="swap-icon">⇄</div>
+              <div class="swap-text">
+                <h5>Not feeling this one?</h5>
+                <p>Swap to a different task that fits better</p>
+              </div>
+              <div class="arrow">›</div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-secondary" onclick="goTo('recommendations')">← All matches</button>
+              <button class="btn-primary" onclick="completeTask()">Mark as done ✓</button>
+            </div>
+          </section>
+
+          <!-- ─── RESULT ─── -->
+          <section class="screen" id="resultScreen">
+            <div class="result-card done" id="resultCard">
+              <div class="result-badge" id="resultBadge">✓</div>
+              <h2 id="resultTitle">Nice work.</h2>
+              <p class="summary" id="resultSummary">You completed a task that matched your current state.</p>
+
+              <div class="completion-stats" id="resultStats">
+                <div class="stat"><div class="v" id="statTime">20m</div><div class="l">Focus</div></div>
+                <div class="stat"><div class="v" id="statTask">1</div><div class="l">Task done</div></div>
+                <div class="stat"><div class="v" id="statMood">😣</div><div class="l">Mood</div></div>
+              </div>
+            </div>
+
+            <div class="replacement-preview" id="replacementCard" style="display:none;">
+              <div class="head">Suggested next</div>
+              <h4 id="replacementTitle"></h4>
+              <p id="replacementReason"></p>
+              <div class="meta" id="replacementMeta"></div>
+            </div>
+
+            <div class="btn-row" id="resultButtons" style="margin-top: 18px;">
+              <button class="btn-tonal" id="tryAnotherBtn" onclick="startReplacement()" style="display:none;">Try this instead</button>
+              <button class="btn-primary" onclick="resetFlow()">Start a new check-in →</button>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <button class="btn-ghost" onclick="goTo('recommendations')" style="width:100%;">Or go back to all matches</button>
+            </div>
+          </section>
+
+          <div class="toast" id="toast"></div>
+
+          <!-- ─── FEEDBACK MODAL ─── -->
+          <div class="modal-backdrop" id="feedbackModal">
+            <div class="modal">
+              <div class="modal-handle"></div>
+              <h3>What's not clicking?</h3>
+              <p class="sub">A quick note helps us pick a better fit.</p>
+              <div class="feedback-list" id="feedbackList">
+                <button class="feedback-option" data-feedback="Too hard for my energy" data-emoji="😮‍💨">
+                  <span class="em">😮‍💨</span>Too hard for my energy
+                </button>
+                <button class="feedback-option" data-feedback="Can't focus on it" data-emoji="🌫️">
+                  <span class="em">🌫️</span>Can't focus on it
+                </button>
+                <button class="feedback-option" data-feedback="Not enough time" data-emoji="⏱️">
+                  <span class="em">⏱️</span>Not enough time
+                </button>
+                <button class="feedback-option" data-feedback="Just not feeling it" data-emoji="🤷">
+                  <span class="em">🤷</span>Just not feeling it
+                </button>
+              </div>
+              <div class="btn-row" style="margin: 0;">
+                <button class="btn-secondary" onclick="closeFeedback()">Cancel</button>
+                <button class="btn-primary" onclick="submitFeedback()">Find a better fit →</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ──────────────── STATE ────────────────
+    const state = {
+      mood: null,
+      moodEmoji: null,
+      energy: 3,
+      focus: 3,
+      time: 20,
+      recommendations: [],
+      selectedTask: null,
+      replacementTask: null,
+      feedback: null,
+      timerSeconds: 900,
+      timerRemaining: 900,
+      timerInterval: null,
+      timerRunning: false,
+      userTasks: [],
+      newTask: {
+        title: '',
+        time: 15,
+        effort: 3,
+        focus: 3,
+        moodFit: [],
+      },
+    };
+
+    // ──────────────── USER TASKS PERSISTENCE ────────────────
+    const STORAGE_KEY = 'moodflow.userTasks';
+
+    function loadUserTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveUserTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userTasks));
+      } catch (e) {
+        // storage unavailable — fail silently, tasks will live for the session only
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // ──────────────── TASK POOL ────────────────
+    const taskPool = [
+      { title: 'Send a quick reply email', time: 5, effort: 1, focus: 1,
+        moodFit: ['Stressed','Tired','Calm'],
+        tags: ['Quick win', 'Low effort', 'Clear endpoint'],
+        why: 'Short and finite — perfect when you need momentum without commitment.' },
+      { title: 'Tidy your to-do list', time: 10, effort: 1, focus: 2,
+        moodFit: ['Stressed','Tired','Calm'],
+        tags: ['Organize', 'Low pressure', 'Mental clarity'],
+        why: 'Light cognitive lift. Good when your head feels cluttered.' },
+      { title: 'Review flashcards', time: 15, effort: 2, focus: 2,
+        moodFit: ['Stressed','Calm','Tired'],
+        tags: ['Repetition', 'Steady pace', 'Bite-sized'],
+        why: 'Familiar material at a relaxed pace — gentle on tired focus.' },
+      { title: 'Read one lecture slide deck', time: 20, effort: 2, focus: 3,
+        moodFit: ['Calm','Stressed'],
+        tags: ['Passive learning', 'Manageable chunk'],
+        why: 'Structured input without producing anything heavy.' },
+      { title: 'Outline your essay intro', time: 20, effort: 3, focus: 3,
+        moodFit: ['Calm','Motivated'],
+        tags: ['Creative', 'Build momentum', 'Starter task'],
+        why: 'A scaffold to reduce blank-page anxiety later.' },
+      { title: 'Draft one section deeply', time: 30, effort: 4, focus: 4,
+        moodFit: ['Motivated','Calm'],
+        tags: ['Deep work', 'High focus', 'Real progress'],
+        why: 'Best when you have the energy and want a meaningful chunk done.' },
+      { title: 'Code a small feature', time: 30, effort: 4, focus: 4,
+        moodFit: ['Motivated','Calm'],
+        tags: ['Builder mode', 'Flow-friendly'],
+        why: 'Clear inputs and outputs — rewarding when focus is sharp.' },
+      { title: 'Plan tomorrow in 5 mins', time: 5, effort: 1, focus: 1,
+        moodFit: ['Stressed','Tired'],
+        tags: ['Reset', 'Easy close', 'Forward-looking'],
+        why: 'Tiny, calming, and gives tomorrow a head start.' },
+      { title: 'Re-read & lightly edit a draft', time: 20, effort: 2, focus: 3,
+        moodFit: ['Calm','Stressed'],
+        tags: ['Refining', 'Low risk'],
+        why: 'Polish work you already started — no blank-page pressure.' },
+    ];
+
+    // ──────────────── HELPERS ────────────────
+    const energyDescriptors = {
+      1: ['Very low', 'Running on empty'],
+      2: ['Low', 'Could use a break'],
+      3: ['Mid', 'Steady, can keep going'],
+      4: ['High', 'Fueled and ready'],
+      5: ['Very high', 'Bursting with energy'],
+    };
+
+    const focusDescriptors = {
+      1: ['Very scattered', 'Mind everywhere'],
+      2: ['Scattered', 'Easily distracted'],
+      3: ['Mid', 'Can focus with effort'],
+      4: ['Sharp', 'Locked in'],
+      5: ['Very sharp', 'Laser focused'],
+    };
+
+    const effortDescriptors = {
+      1: ['Very light', 'Barely a lift'],
+      2: ['Light', 'Easy lift'],
+      3: ['Mid', 'Steady push'],
+      4: ['Heavy', 'Real work'],
+      5: ['Very heavy', 'Demands a lot'],
+    };
+
+    const focusNeedDescriptors = {
+      1: ['Minimal', 'Auto-pilot fine'],
+      2: ['Light', 'Half-present works'],
+      3: ['Mid', 'Some concentration'],
+      4: ['Sharp', 'Needs your head in it'],
+      5: ['Deep', 'No distractions'],
+    };
+
+    const moodEmojiMap = {
+      'Stressed': '😣',
+      'Calm': '🌿',
+      'Motivated': '⚡',
+      'Tired': '🌙',
+    };
+
+    function updateSidebar() {
+      // sidebar removed — kept as no-op so existing call sites still work
+    }
+
+    function renderMeter(level) {
+      let html = '<span class="meter">';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${i <= level ? 'on' : ''}"></span>`;
+      }
+      html += '</span>';
+      return html;
+    }
+
+    function setActiveStep(stepKey) {
+      // sidebar step list removed — kept as no-op
+    }
+
+    function goTo(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screen + 'Screen').classList.add('active');
+      setActiveStep(screen);
+      document.getElementById(screen + 'Screen').scrollTop = 0;
+
+      // pause timer if leaving task screen
+      if (screen !== 'task' && state.timerRunning) {
+        pauseTimer();
+      }
+    }
+
+    // ──────────────── CHECK-IN BINDINGS ────────────────
+    document.querySelectorAll('#moodOptions .mood-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#moodOptions .mood-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        state.mood = chip.dataset.value;
+        state.moodEmoji = moodEmojiMap[state.mood];
+        updateSidebar();
+      });
+    });
+
+    document.querySelectorAll('#timeOptions .time-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#timeOptions .time-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        state.time = Number(chip.dataset.value);
+        updateSidebar();
+      });
+    });
+
+    document.getElementById('energySlider').addEventListener('input', (e) => {
+      state.energy = Number(e.target.value);
+      const [label, descr] = energyDescriptors[state.energy];
+      document.getElementById('energyHelper').textContent = label;
+      document.getElementById('energyLevel').textContent = `Level ${state.energy}`;
+      document.getElementById('energyDescr').textContent = descr;
+      updateSidebar();
+    });
+
+    document.getElementById('focusSlider').addEventListener('input', (e) => {
+      state.focus = Number(e.target.value);
+      const [label, descr] = focusDescriptors[state.focus];
+      document.getElementById('focusHelper').textContent = label;
+      document.getElementById('focusLevel').textContent = `Level ${state.focus}`;
+      document.getElementById('focusDescr').textContent = descr;
+      updateSidebar();
+    });
+
+    document.querySelectorAll('.feedback-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.feedback-option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.feedback = btn.dataset.feedback;
+      });
+    });
+
+    // ──────────────── USER TASKS — UI ────────────────
+    function renderMyTasks() {
+      const container = document.getElementById('myTasksContainer');
+      if (state.userTasks.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">+</div>
+            <h4>No tasks yet</h4>
+            <p>Add the things on your real to-do list. MoodFlow will pick the right one for the moment.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const moodEmojis = state.userTasks.map(() => null);
+      container.innerHTML = `<div class="my-task-list">${
+        state.userTasks.map((task, i) => {
+          const moodChips = task.moodFit && task.moodFit.length
+            ? task.moodFit.map(m => `<span class="task-tag">${moodEmojiMap[m] || ''} ${m}</span>`).join('')
+            : '<span class="task-tag">Any mood</span>';
+          return `
+            <div class="my-task-item">
+              <div class="body">
+                <h5>${escapeHtml(task.title)}</h5>
+                <div class="meta">
+                  <span class="task-tag match">${task.time} min</span>
+                  <span class="task-tag">Effort ${task.effort}/5</span>
+                  <span class="task-tag">Focus ${task.focus}/5</span>
+                </div>
+                <div class="meta">${moodChips}</div>
+              </div>
+              <button class="delete-btn" onclick="deleteUserTask(${i})" aria-label="Delete task">×</button>
+            </div>
+          `;
+        }).join('')
+      }</div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function deleteUserTask(index) {
+      state.userTasks.splice(index, 1);
+      saveUserTasks();
+      renderMyTasks();
+      showToast('Task removed');
+    }
+
+    // ──────────────── ADD TASK FORM ────────────────
+    function resetNewTaskForm() {
+      state.newTask = { title: '', time: 15, effort: 3, focus: 3, moodFit: [] };
+
+      document.getElementById('taskTitleInput').value = '';
+
+      document.querySelectorAll('#newTaskTimeOptions .time-chip').forEach(c => {
+        c.classList.toggle('selected', Number(c.dataset.value) === 15);
+      });
+
+      document.getElementById('newTaskEffortSlider').value = 3;
+      document.getElementById('newTaskEffortHelper').textContent = effortDescriptors[3][0];
+      document.getElementById('newTaskEffortLevel').textContent = 'Level 3';
+      document.getElementById('newTaskEffortDescr').textContent = effortDescriptors[3][1];
+
+      document.getElementById('newTaskFocusSlider').value = 3;
+      document.getElementById('newTaskFocusHelper').textContent = focusNeedDescriptors[3][0];
+      document.getElementById('newTaskFocusLevel').textContent = 'Level 3';
+      document.getElementById('newTaskFocusDescr').textContent = focusNeedDescriptors[3][1];
+
+      document.querySelectorAll('#newTaskMoodOptions .mood-chip').forEach(c => c.classList.remove('selected'));
+    }
+
+    function openAddTask() {
+      resetNewTaskForm();
+      goTo('addTask');
+      // small delay so the title input gets focus after the screen transition
+      setTimeout(() => {
+        const input = document.getElementById('taskTitleInput');
+        if (input) input.focus();
+      }, 250);
+    }
+
+    function saveNewTask() {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) {
+        showToast('Give your task a name');
+        document.getElementById('taskTitleInput').focus();
+        return;
+      }
+
+      const newTask = {
+        id: 'user-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        title,
+        time: state.newTask.time,
+        effort: state.newTask.effort,
+        focus: state.newTask.focus,
+        moodFit: [...state.newTask.moodFit],
+        userAdded: true,
+      };
+
+      state.userTasks.unshift(newTask);
+      saveUserTasks();
+      renderMyTasks();
+      goTo('myTasks');
+      showToast('Task saved');
+    }
+
+    // ──────────────── ADD TASK BINDINGS ────────────────
+    document.getElementById('taskTitleInput').addEventListener('input', (e) => {
+      state.newTask.title = e.target.value;
+    });
+
+    document.querySelectorAll('#newTaskTimeOptions .time-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#newTaskTimeOptions .time-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        state.newTask.time = Number(chip.dataset.value);
+      });
+    });
+
+    document.getElementById('newTaskEffortSlider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      state.newTask.effort = v;
+      const [label, descr] = effortDescriptors[v];
+      document.getElementById('newTaskEffortHelper').textContent = label;
+      document.getElementById('newTaskEffortLevel').textContent = `Level ${v}`;
+      document.getElementById('newTaskEffortDescr').textContent = descr;
+    });
+
+    document.getElementById('newTaskFocusSlider').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      state.newTask.focus = v;
+      const [label, descr] = focusNeedDescriptors[v];
+      document.getElementById('newTaskFocusHelper').textContent = label;
+      document.getElementById('newTaskFocusLevel').textContent = `Level ${v}`;
+      document.getElementById('newTaskFocusDescr').textContent = descr;
+    });
+
+    document.querySelectorAll('#newTaskMoodOptions .mood-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        // Multi-select toggle for moods
+        chip.classList.toggle('selected');
+        const value = chip.dataset.value;
+        const idx = state.newTask.moodFit.indexOf(value);
+        if (chip.classList.contains('selected')) {
+          if (idx === -1) state.newTask.moodFit.push(value);
+        } else {
+          if (idx > -1) state.newTask.moodFit.splice(idx, 1);
+        }
+      });
+    });
+
+    // ──────────────── RECOMMENDATIONS ────────────────
+    function getUserTaskPool() {
+      // Recommendations come exclusively from the user's task library.
+      return state.userTasks.map(t => ({
+        title: t.title,
+        time: t.time,
+        effort: t.effort,
+        focus: t.focus,
+        moodFit: (t.moodFit && t.moodFit.length) ? t.moodFit : ['Stressed','Calm','Motivated','Tired'],
+        tags: ['Your task', `Effort ${t.effort}/5`, `Focus ${t.focus}/5`],
+        why: 'A task you added to your library — sized for the moment.',
+        userAdded: true,
+      }));
+    }
+
+    function generateRecommendations(refresh = false) {
+      if (!state.mood) {
+        alert('Please pick a mood first.');
+        return;
+      }
+
+      // If there's nothing in the library, there's nothing to recommend.
+      if (state.userTasks.length === 0) {
+        goTo('allSet');
+        return;
+      }
+
+      const pool = getUserTaskPool();
+
+      const scored = pool.map(task => {
+        let score = 0;
+        let reasons = [];
+
+        if (task.moodFit.includes(state.mood)) {
+          score += 4;
+          reasons.push('mood-match');
+        }
+
+        const timeDiff = Math.abs(task.time - state.time);
+        if (timeDiff <= 5) { score += 4; reasons.push('time-fit'); }
+        else if (timeDiff <= 10) { score += 2; }
+        if (task.time > state.time) score -= 3; // never recommend longer than available
+
+        const focusDiff = Math.abs(task.focus - state.focus);
+        score += Math.max(0, 4 - focusDiff);
+        if (focusDiff <= 1) reasons.push('focus-fit');
+
+        const energyDiff = Math.abs(task.effort - state.energy);
+        score += Math.max(0, 4 - energyDiff);
+        if (energyDiff <= 1) reasons.push('energy-fit');
+
+        if (refresh) score += Math.random() * 3;
+        return { ...task, score, matchReasons: reasons };
+      }).sort((a, b) => b.score - a.score);
+
+      // pick up to 3 — but if the user has fewer tasks in their library, just use what's there
+      const maxResults = Math.min(3, scored.length);
+      state.recommendations = scored.slice(0, maxResults);
+      state.replacementTask = state.recommendations[1] || null;
+
+      // Update why-banner with personalized rationale
+      const baseWhy = `You're feeling ${state.mood.toLowerCase()} with ${energyDescriptors[state.energy][0].toLowerCase()} energy and ${focusDescriptors[state.focus][0].toLowerCase()} focus.`;
+      const matchWhy = state.recommendations.length === 1
+        ? ' Here is the best match from your task library.'
+        : ` Here are the top ${state.recommendations.length} matches from your task library.`;
+      document.getElementById('whyBannerText').textContent = baseWhy + matchWhy;
+
+      // Update headline to reflect actual count
+      const recHeadline = document.querySelector('#recommendationsScreen .screen-header h2');
+      if (recHeadline) {
+        if (state.recommendations.length === 1) {
+          recHeadline.innerHTML = 'Your <em>best match</em>.';
+        } else {
+          recHeadline.innerHTML = `Your top ${state.recommendations.length} <em>matches</em>.`;
+        }
+      }
+
+      const taskList = document.getElementById('taskList');
+      taskList.innerHTML = '';
+      state.recommendations.forEach((task, index) => {
+        const wrap = document.createElement('div');
+        wrap.className = `task-card ${index === 0 ? 'top' : ''}`;
+        const rankLabels = ['Best fit', 'Strong match', 'Worth trying'];
+
+        // Build personalized "why this fits" string
+        const fitReasons = [];
+        if (task.matchReasons.includes('mood-match')) fitReasons.push(`works for <strong>${state.mood.toLowerCase()}</strong> mood`);
+        if (task.matchReasons.includes('time-fit')) fitReasons.push(`fits your <strong>${state.time} mins</strong>`);
+        if (task.matchReasons.includes('energy-fit')) fitReasons.push(`matches your <strong>energy level</strong>`);
+        if (task.matchReasons.includes('focus-fit')) fitReasons.push(`right for your <strong>focus</strong>`);
+        const fitText = fitReasons.length
+          ? `Why this fits: ${fitReasons.slice(0, 2).join(', ')}.`
+          : task.why;
+
+        wrap.innerHTML = `
+          <span class="task-rank">${rankLabels[index]}</span>
+          <div class="task-head">
+            <h3>${escapeHtml(task.title)}${task.userAdded ? '<span class="user-task-flag">Yours</span>' : ''}</h3>
+            <span class="task-time">${task.time} min</span>
+          </div>
+          <p class="task-fit">${fitText}</p>
+          <div class="task-tags">
+            ${task.tags.map(t => `<span class="task-tag">${t}</span>`).join('')}
+          </div>
+          <button class="task-cta" onclick="event.stopPropagation(); startTask(${index})">
+            ${index === 0 ? 'Start this task →' : 'Choose this one →'}
+          </button>
+        `;
+        wrap.addEventListener('click', () => startTask(index));
+        taskList.appendChild(wrap);
+      });
+      goTo('recommendations');
+    }
+
+    // ──────────────── TASK SESSION ────────────────
+    function startTask(index) {
+      state.selectedTask = state.recommendations[index];
+      state.replacementTask = state.recommendations.find((t, i) => i !== index) || state.recommendations[1];
+
+      document.getElementById('selectedTaskTitle').textContent = state.selectedTask.title;
+      document.getElementById('selectedTaskReason').textContent = state.selectedTask.why;
+
+      // Reset timer to task time
+      state.timerSeconds = state.selectedTask.time * 60;
+      state.timerRemaining = state.timerSeconds;
+      updateTimerDisplay();
+      pauseTimer();
+
+      const checklistItems = document.getElementById('checklistItems');
+      const steps = buildChecklistSteps(state.selectedTask);
+      checklistItems.innerHTML = steps.map((step, i) => `
+        <label class="check-item">
+          <input type="checkbox" />
+          <span class="check-box"></span>
+          <span class="label">${step}</span>
+        </label>
+      `).join('');
+
+      goTo('task');
+    }
+
+    function buildChecklistSteps(task) {
+      return [
+        `Take a breath, then start with the smallest piece of "${task.title.toLowerCase()}"`,
+        `Aim for ${task.time} minutes — the timer will keep you honest`,
+        `If it feels too heavy, swap it. No shame in choosing something else.`,
+      ];
+    }
+
+    // ──────────────── TIMER ────────────────
+    function updateTimerDisplay() {
+      const m = Math.floor(state.timerRemaining / 60);
+      const s = state.timerRemaining % 60;
+      document.getElementById('timerValue').textContent =
+        `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+      // Update progress ring
+      const circumference = 2 * Math.PI * 88;
+      const progress = state.timerRemaining / state.timerSeconds;
+      const offset = circumference * (1 - progress);
+      document.getElementById('progressRing').setAttribute('stroke-dasharray', circumference);
+      document.getElementById('progressRing').setAttribute('stroke-dashoffset', offset);
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (state.timerRemaining <= 0) state.timerRemaining = state.timerSeconds;
+      state.timerRunning = true;
+      document.getElementById('timerToggle').textContent = '⏸ Pause';
+      state.timerInterval = setInterval(() => {
+        state.timerRemaining--;
+        updateTimerDisplay();
+        if (state.timerRemaining <= 0) {
+          pauseTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      state.timerRunning = false;
+      clearInterval(state.timerInterval);
+      document.getElementById('timerToggle').textContent = '▶ Start';
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      state.timerRemaining = state.timerSeconds;
+      updateTimerDisplay();
+    }
+
+    // ──────────────── FEEDBACK / SWAP ────────────────
+    function openFeedback() {
+      // reset selection
+      document.querySelectorAll('.feedback-option').forEach(b => b.classList.remove('selected'));
+      state.feedback = null;
+      document.getElementById('feedbackModal').classList.add('show');
+    }
+
+    function closeFeedback() {
+      document.getElementById('feedbackModal').classList.remove('show');
+    }
+
+    function submitFeedback() {
+      if (!state.feedback) {
+        alert('Pick one option so we can swap to a better fit.');
+        return;
+      }
+      closeFeedback();
+      pauseTimer();
+
+      // Find a different task than the current one
+      const replacement = state.recommendations.find(t => t.title !== state.selectedTask.title) || state.recommendations[1];
+      state.replacementTask = replacement;
+
+      // Show "swap" result screen
+      document.getElementById('resultCard').className = 'result-card swap';
+      document.getElementById('resultBadge').textContent = '⇄';
+      document.getElementById('resultTitle').innerHTML = "Let's find a <em>better fit</em>.";
+      document.getElementById('resultSummary').textContent = `You said: "${state.feedback}". MoodFlow picked something lighter that should feel more doable.`;
+
+      // Hide stats for swap
+      document.getElementById('resultStats').style.display = 'none';
+
+      // Show replacement card
+      const repCard = document.getElementById('replacementCard');
+      repCard.style.display = 'block';
+      document.getElementById('replacementTitle').textContent = replacement.title;
+      document.getElementById('replacementReason').textContent = replacement.why;
+      document.getElementById('replacementMeta').innerHTML = `
+        <span class="task-tag match">${replacement.time} mins</span>
+        ${replacement.tags.slice(0, 2).map(t => `<span class="task-tag">${t}</span>`).join('')}
+      `;
+
+      // Show "try this instead" button
+      document.getElementById('tryAnotherBtn').style.display = 'block';
+
+      goTo('result');
+    }
+
+    // ──────────────── COMPLETE TASK ────────────────
+    function completeTask() {
+      pauseTimer();
+
+      document.getElementById('resultCard').className = 'result-card done';
+      document.getElementById('resultBadge').textContent = '✓';
+      document.getElementById('resultTitle').innerHTML = "Nicely done.";
+      document.getElementById('resultSummary').textContent = `You finished "${state.selectedTask.title}" — a task that fit your ${state.mood.toLowerCase()} mood and ${state.time}-min window.`;
+
+      // Show stats
+      document.getElementById('resultStats').style.display = 'grid';
+      const minutesSpent = Math.ceil((state.timerSeconds - state.timerRemaining) / 60);
+      document.getElementById('statTime').textContent = `${minutesSpent || state.selectedTask.time}m`;
+      document.getElementById('statTask').textContent = '1';
+      document.getElementById('statMood').textContent = state.moodEmoji;
+
+      // Hide replacement card
+      document.getElementById('replacementCard').style.display = 'none';
+      document.getElementById('tryAnotherBtn').style.display = 'none';
+
+      goTo('result');
+    }
+
+    function startReplacement() {
+      if (!state.replacementTask) return;
+      const idx = state.recommendations.findIndex(t => t.title === state.replacementTask.title);
+      startTask(idx >= 0 ? idx : 1);
+    }
+
+    // ──────────────── RESET ────────────────
+    function resetFlow() {
+      state.selectedTask = null;
+      state.replacementTask = null;
+      state.feedback = null;
+      pauseTimer();
+
+      // Reset check-in fields visually but keep mood/time selections so user can quickly redo
+      document.querySelectorAll('.feedback-option').forEach(b => b.classList.remove('selected'));
+
+      goTo('home');
+    }
+
+    // ──────────────── INIT ────────────────
+    // initial slider helpers
+    document.getElementById('energyHelper').textContent = energyDescriptors[3][0];
+    document.getElementById('focusHelper').textContent = focusDescriptors[3][0];
+
+    // load any tasks the user saved in a previous session
+    state.userTasks = loadUserTasks();
+    renderMyTasks();
+
+    updateSidebar();
+  </script>
+</body>
+</html>
